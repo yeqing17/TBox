@@ -125,7 +125,8 @@ jobs:
       - name: Package lite and full
         shell: pwsh
         run: |
-          $ref = '${{ github.ref_name }}'
+          # Branch names can contain '/', which would turn the zip name into a path.
+          $ref = '${{ github.ref_name }}' -replace '[\\/:*?"<>|]', '-'
           $zips = @(
             @{ Path = "TBox-$ref-lite-win-x64.zip"; Dir = 'dist-lite' },
             @{ Path = "TBox-$ref-full-win-x64.zip"; Dir = 'dist-full' }
