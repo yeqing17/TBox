@@ -282,8 +282,10 @@ public sealed class DataStore
 
             if (File.Exists(DataFile))
             {
+                // The save still proceeds when the backup copy fails, but data.bak.json then no
+                // longer reflects the previous version, so the failure must not be silent.
                 try { File.Copy(DataFile, Path.Combine(RootDir, "data.bak.json"), overwrite: true); }
-                catch { }
+                catch (Exception ex) { TBox.App.Log("[data] backup copy failed: " + ex.Message); }
             }
 
             File.Move(temp, DataFile, overwrite: true);
