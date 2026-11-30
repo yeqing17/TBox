@@ -1,5 +1,5 @@
 # Builds a runnable TBox into .\dist (green-folder deployment, no installer).
-# Requires the .NET 8 SDK; the published app needs .NET 8 Desktop Runtime + Windows App Runtime 1.7.
+# Requires the .NET 10 SDK; the published app needs .NET 10 Desktop Runtime + Windows App Runtime 2.7.
 param(
     [string]$Output = ""
 )

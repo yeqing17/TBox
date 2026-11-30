@@ -2,7 +2,7 @@
 
 把散落在桌面上的小工具收进一个盒子：分组摆放、可搜、贴边收起、随叫随到。
 
-Windows 10 / 11 · WinUI 3 · .NET 8 · v2.4.1 · 本地存储 · 无网络请求
+Windows 10 / 11 · WinUI 3 · .NET 10 · v2.5.0 · 本地存储 · 无网络请求
 
 | 浅色 | 深色 |
 | --- | --- |
@@ -49,6 +49,13 @@ TBox 只做一件事：**把这些快捷方式收进盒子，分类、可搜、�
 | --- | --- |
 | ![胶囊（浅色）](docs/images/capsule.png) ![胶囊（深色）](docs/images/capsule-dark.png) | ![设置（浅色）](docs/images/settings.png) ![设置（深色）](docs/images/settings-dark.png) |
 
+## v2.5.0 更新
+
+- **技术栈升级**：.NET 8 → **.NET 10（LTS，支持到 2028-11）**，Windows App SDK 1.7 → **2.7**。两个旧版本都已停止支持。配置数据格式不变，不需要迁移。
+- **运行环境要求有变化**：Lite 包需要 .NET 10 Desktop Runtime 和 Windows App Runtime 2.7；Full 包双击 `install-and-run.cmd` 会自动安装运行时。
+- **包体积**：Lite 10.3MB（改为只引用用得到的 Windows App SDK 组件）；Full 约 164MB（2.7 的运行时安装器比 1.7 大约 50MB）。
+- `data.bak.json` 备份失败时写入日志，不再静默。
+
 ## v2.4.1 更新
 
 - 修复贴边面板从 flyout / 隐藏到托盘状态返回后，`_mode` 未归位导致胶囊悬停展开、移开自动收起和 📌 图钉失效的问题。
@@ -75,11 +82,16 @@ TBox 只做一件事：**把这些快捷方式收进盒子，分类、可搜、�
 
 | 包 | 大小 | 需要 |
 | --- | --- | --- |
-| `TBox-<版本>-lite-win-x64.zip` | 约 10MB | [.NET 8 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/8.0) + Windows App Runtime 1.7 |
-| `TBox-<版本>-full-win-x64.zip` | 约 100MB | 不需要装 .NET；内含 Windows App Runtime 安装器和 `install-and-run.cmd` |
+| `TBox-<版本>-lite-win-x64.zip` | 约 10MB | [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0) + Windows App Runtime 2.7 |
+| `TBox-<版本>-full-win-x64.zip` | 约 164MB | 不需要装 .NET；内含 Windows App Runtime 安装器和 `install-and-run.cmd` |
 
 轻量包适合已经装了 .NET / Windows App Runtime 的机器；完整包适合直接拷到干净机器，
 双击 `install-and-run.cmd` 即可。CI 每次构建都会同时产出两个 zip。
+
+> **从 v2.4.x 及更早版本升级**：技术栈已从 .NET 8 / Windows App SDK 1.7 升级到
+> .NET 10 / Windows App SDK 2.7（旧版本均已停止支持）。配置数据格式不变，无需迁移；
+> 但 Lite 包用户需要先安装 .NET 10 Desktop Runtime 和 Windows App Runtime 2.7，
+> Full 包用户双击 `install-and-run.cmd` 会自动安装运行时。
 
 ### 直接运行
 
@@ -91,8 +103,11 @@ TBox 只做一件事：**把这些快捷方式收进盒子，分类、可搜、�
 
 轻量包需要：
 
-- [.NET 8 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/8.0)（装了 .NET 8 SDK 就已包含）
-- Windows App Runtime 1.7（大多数装了商店应用的机器已有；没有时运行会提示）
+- [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0)（装了 .NET 10 SDK 就已包含）
+- Windows App Runtime 2.7（没有时无法启动；完整包内的 `WindowsAppRuntimeInstall-x64.exe` 可直接安装）
+
+> 微软对 .NET 10 和 Windows App SDK 的官方支持只覆盖仍在支持期的 Windows 版本；
+> Windows 10 上即 LTSC / 企业版。
 
 完整包自带 .NET 运行时，只需要 Windows App Runtime；安装器已在包内，运行 `install-and-run.cmd` 会处理。
 
@@ -100,7 +115,7 @@ TBox 只做一件事：**把这些快捷方式收进盒子，分类、可搜、�
 
 ```powershell
 dotnet build src\TBox.WinUI\TBox.WinUI.csproj -c Debug -p:Platform=x64
-.\src\TBox.WinUI\bin\x64\Debug\net8.0-windows10.0.19041.0\TBox.exe
+.\src\TBox.WinUI\bin\x64\Debug\net10.0-windows10.0.19041.0\TBox.exe
 ```
 
 ### 发布
@@ -110,7 +125,7 @@ dotnet build src\TBox.WinUI\TBox.WinUI.csproj -c Debug -p:Platform=x64
 dotnet publish src\TBox.WinUI\TBox.WinUI.csproj -c Release -r win-x64 `
     --self-contained false -p:Platform=x64 -o dist-lite
 
-# 完整包：.NET 自包含，约 100MB
+# 完整包：.NET 自包含；再加上 Windows App Runtime 安装器后约 164MB
 dotnet publish src\TBox.WinUI\TBox.WinUI.csproj -c Release -r win-x64 `
     --self-contained true -p:Platform=x64 -o dist-full
 ```

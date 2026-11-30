@@ -1,10 +1,12 @@
 # TBox 技术方案
 
-> v2.4.1 · WinUI 3（Windows App SDK 1.7）+ .NET 8 · 最后更新 2026-11-06
+> v2.5.0 · WinUI 3（Windows App SDK 2.7）+ .NET 10 · 最后更新 2026-12-01
 
 ## 1. 结论先行
 
-TBox v2 使用 **WinUI 3 + Windows App SDK 1.7 / .NET 8**，以**非打包（unpackaged）**方式运行。
+TBox v2 使用 **WinUI 3 + Windows App SDK 2.7 / .NET 10**，以**非打包（unpackaged）**方式运行。
+（v2.4.1 及更早使用 Windows App SDK 1.7 / .NET 8；两者均已停止支持，1.7 于 2026-03-18、
+.NET 8 于 2026-11-10 到期，1.8 系列也在 2026-09-24 到期，因此直接升到 2.x。）
 
 选 WinUI 3 的理由：
 
@@ -69,6 +71,14 @@ Windows App SDK 的 `buildTransitive` 目标会调用 Visual Studio 私有 MSBui
 ```
 
 装好 Visual Studio 的「Windows 应用开发」工作负载后，可以删掉这个 targets 文件，恢复标准 WinUI 构建链。
+
+两点在升级到 Windows App SDK 2.7 时验证过：
+
+- **垫片仍然需要**。去掉它 `dotnet publish` 照样成功且零报错，但发布目录里会缺少
+  `App.xbf`、`MainWindow.xbf`、`resources.pri`，程序无法启动。CI 的「Verify payloads」步骤会拦住这种情况。
+- **makepri 路径写死了 BuildTools 版本**。Windows App SDK 2.7.0 要求
+  `Microsoft.Windows.SDK.BuildTools >= 10.0.26100.4654`，升级时 `TBox.WinUI.csproj` 里的包版本和
+  `TBoxMakePriPath` 必须一起改，否则 `NU1605`（包降级）会让还原失败。
 
 ## 4. 原生窗口外观
 
@@ -360,17 +370,33 @@ return term.Split(' ').All(t => haystack.Contains(t, OrdinalIgnoreCase));
 # 开发构建
 dotnet build src\TBox.WinUI\TBox.WinUI.csproj -c Debug -p:Platform=x64
 
-# 轻量包（框架依赖 .NET，约 10MB；目标机需要 .NET 8 Desktop Runtime + Windows App Runtime 1.7）
+# 轻量包（框架依赖 .NET，约 10MB；目标机需要 .NET 10 Desktop Runtime + Windows App Runtime 2.7）
 dotnet publish src\TBox.WinUI\TBox.WinUI.csproj -c Release -r win-x64 `
     --self-contained false -p:Platform=x64 -o dist-lite
 
-# 完整包（.NET 自包含，约 100MB；CI 会再放入 Windows App Runtime 安装器和 install-and-run.cmd）
+# 完整包（.NET 自包含约 44MB；CI 再放入约 120MB 的 Windows App Runtime 安装器和 install-and-run.cmd，合计约 164MB）
 dotnet publish src\TBox.WinUI\TBox.WinUI.csproj -c Release -r win-x64 `
     --self-contained true -p:Platform=x64 -o dist-full
 ```
 
 CI 的 `build.yml` 同时发布这两个目录，产物分别是
 `TBox-<ref>-lite-win-x64.zip` 和 `TBox-<ref>-full-win-x64.zip`；推 tag 时两个都会挂到 Release。
+
+### 12.0 依赖版本与包体积（v2.4.1 → v2.5.0）
+
+| 项 | v2.4.1 | v2.5.0 |
+| --- | --- | --- |
+| .NET | 8.0（2026-11-10 停止支持） | 10.0 LTS（支持到 2028-11-14） |
+| Windows App SDK | 1.7（2026-03-18 停止支持） | 2.7.0（当前版，2.x 维护到 2027-04-29） |
+| Microsoft.Windows.SDK.BuildTools | 10.0.26100.1742 | 10.0.26100.4654（2.7.0 的最低要求） |
+| System.Drawing.Common | 8.0.0 | 10.0.15 |
+| Lite 包（压缩后） | 10.4 MB | 10.3 MB |
+| Full 包（压缩后，含运行时安装器） | 110.5 MB | 约 164 MB（安装器本身 68 → 120 MB） |
+
+**按组件引用而不是元包**：`Microsoft.WindowsAppSDK` 元包会带上 AI / ML / 搜索 / 小组件，
+其中 `onnxruntime.dll`（22.5 MB）和 `DirectML.dll`（17.8 MB）TBox 完全用不到，Lite 包会涨到 27 MB。
+项目只引用 `Microsoft.WindowsAppSDK.WinUI` 和 `Microsoft.WindowsAppSDK.Runtime`（后者提供非打包应用的
+Bootstrap），体积回到 10 MB。以后用到其它组件时再单独加对应的包。
 
 命令行参数：
 

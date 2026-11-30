@@ -2,7 +2,7 @@
 
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
-    <TargetFramework>net8.0-windows10.0.19041.0</TargetFramework>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
     <TargetPlatformMinVersion>10.0.17763.0</TargetPlatformMinVersion>
     <RootNamespace>TBox</RootNamespace>
     <AssemblyName>TBox</AssemblyName>
@@ -20,15 +20,20 @@
     <!-- Set by the (stubbed) VS packaging targets on normal machines. -->
     <DefaultResourceLanguage>en-US</DefaultResourceLanguage>
     <PackageArchitecture>x64</PackageArchitecture>
-    <Version>2.4.1</Version>
+    <Version>2.5.0</Version>
     <Company>TBox</Company>
     <Product>TBox 桌面工具箱</Product>
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Microsoft.WindowsAppSDK" Version="1.7.250606001" />
-    <PackageReference Include="Microsoft.Windows.SDK.BuildTools" Version="10.0.26100.1742" />
-    <PackageReference Include="System.Drawing.Common" Version="8.0.0" />
+    <!-- Component references rather than the Microsoft.WindowsAppSDK metapackage: the metapackage
+         also ships AI/ML/Search/Widgets (~40 MB of native DLLs) that TBox never loads.
+         Runtime is what provides the bootstrapper for this unpackaged app. -->
+    <PackageReference Include="Microsoft.WindowsAppSDK.WinUI" Version="2.7.0" />
+    <PackageReference Include="Microsoft.WindowsAppSDK.Runtime" Version="2.7.0" />
+    <!-- Keep in sync with TBoxMakePriPath in Directory.Build.targets; 2.7.0 requires >= .4654. -->
+    <PackageReference Include="Microsoft.Windows.SDK.BuildTools" Version="10.0.26100.4654" />
+    <PackageReference Include="System.Drawing.Common" Version="10.0.15" />
   </ItemGroup>
 
   <ItemGroup>

@@ -2,7 +2,8 @@ name: build
 
 on:
   push:
-    branches: [main]
+    # upgrade/* branches run the same build and smoke test before a stack change is merged.
+    branches: [main, 'upgrade/**']
     tags: ['v*']
   workflow_dispatch:
 
@@ -10,7 +11,9 @@ permissions:
   contents: write
 
 env:
-  RUNTIME_INSTALLER_URL: https://aka.ms/windowsappsdk/1.7/latest/windowsappruntimeinstall-x64.exe
+  # Keep the minor version in sync with the Microsoft.WindowsAppSDK.* PackageReference
+  # version in TBox.WinUI.csproj: an app built on 2.7 needs the 2.7 runtime.
+  RUNTIME_INSTALLER_URL: https://aka.ms/windowsappsdk/2.7/latest/windowsappruntimeinstall-x64.exe
 
 jobs:
   build:
@@ -23,7 +26,7 @@ jobs:
       - name: Setup .NET
         uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: '8.0.x'
+          dotnet-version: '10.0.x'
 
       - name: Cache NuGet
         uses: actions/cache@v4
@@ -32,8 +35,8 @@ jobs:
           key: ${{ runner.os }}-nuget-${{ hashFiles('**/*.csproj') }}
           restore-keys: ${{ runner.os }}-nuget-
 
-      # Lite: framework-dependent .NET. Small download; the target needs the .NET 8
-      # Desktop Runtime and Windows App Runtime 1.7.
+      # Lite: framework-dependent .NET. Small download; the target needs the .NET 10
+      # Desktop Runtime and Windows App Runtime 2.7.
       - name: Publish lite (framework-dependent .NET)
         run: >
           dotnet publish src/TBox.WinUI/TBox.WinUI.csproj

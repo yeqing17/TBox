@@ -32,9 +32,11 @@
     Build the app's PRI index ourselves. makepri ships with Microsoft.Windows.SDK.BuildTools.
     Only this app's XBF files and assets are staged and indexed; indexing the whole output
     folder collides with the WinUI runtime's own resources.
+    The version below must match the BuildTools PackageReference in TBox.WinUI.csproj; a
+    mismatch skips PRI generation silently.
   -->
   <PropertyGroup>
-    <TBoxMakePriPath>$(NuGetPackageRoot)microsoft.windows.sdk.buildtools\10.0.26100.1742\bin\10.0.26100.0\x64\makepri.exe</TBoxMakePriPath>
+    <TBoxMakePriPath>$(NuGetPackageRoot)microsoft.windows.sdk.buildtools\10.0.26100.4654\bin\10.0.26100.0\x64\makepri.exe</TBoxMakePriPath>
   </PropertyGroup>
 
   <Target Name="TBoxGeneratePri" AfterTargets="Build">

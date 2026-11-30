@@ -5,7 +5,7 @@ cd /d "%~dp0"
 echo.
 echo  TBox 首次运行准备
 echo  ---------------------------------------------
-echo  1) 安装 Windows App Runtime 1.7（已安装会自动跳过）
+echo  1) 安装 Windows App Runtime 2.7（已安装会自动跳过）
 echo  2) 在桌面创建快捷方式
 echo  3) 启动 TBox
 echo.
